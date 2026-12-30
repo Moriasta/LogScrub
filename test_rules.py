@@ -76,5 +76,11 @@ class RuleContractTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(out.getvalue(), 'mail <EMAIL_1>\n')
 
+    def test_unknown_rule_returns_exit_code_2(self) -> None:
+        err = io.StringIO()
+        with redirect_stderr(err):
+            code = scrub.main(['--only', 'nonexistent_rule', '-'])
+        self.assertEqual(code, 2)
+
 if __name__ == "__main__":
     unittest.main()
