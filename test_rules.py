@@ -63,5 +63,18 @@ class RuleContractTests(unittest.TestCase):
             self.assertEqual(code2, 2)
 
 
+    def test_stdin_stream_scrubbing(self) -> None:
+        inp = io.StringIO('mail dev@acme.org\n')
+        out = io.StringIO()
+        old_stdin = scrub.sys.stdin
+        try:
+            scrub.sys.stdin = inp
+            with redirect_stdout(out):
+                code = scrub.main(['--only', 'email_addr', '-'])
+        finally:
+            scrub.sys.stdin = old_stdin
+        self.assertEqual(code, 0)
+        self.assertEqual(out.getvalue(), 'mail <EMAIL_1>\n')
+
 if __name__ == "__main__":
     unittest.main()
